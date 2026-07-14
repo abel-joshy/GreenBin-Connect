@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GreenBin Connect — Sign In / Sign Up</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+ * {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+}
+
+body {
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #e8f5e9;
+  overflow: hidden;
+}
+
+.container {
+  width: 950px;
+  height: 600px;
+  position: relative;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  background: #fff;
+  transition: transform 0.6s ease-in-out;
+}
+
+/* LEFT SIDE */
+.left {
+  position: absolute;
+  width: 50%;
+  height: 100%;
+  background: url("signin-bg.png") center/cover no-repeat;
+  color: #fff;
+  padding: 80px 60px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  transition: transform 0.6s ease-in-out;
+}
+
+.overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1;
+}
+
+.left-content {
+  position: relative;
+  z-index: 2;
+}
+
+.left-content h1 {
+  font-size: 2.4rem;
+  font-weight: 700;
+  margin-bottom: 15px;
+}
+
+.left-content p {
+  font-size: 1.1rem;
+  margin-bottom: 35px;
+  color: #d0f0c0;
+}
+
+.left-content button {
+  padding: 14px 35px;
+  border: none;
+  border-radius: 30px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn-signin {
+  background: #2e7d32;
+  color: white;
+  margin-right: 15px;
+}
+.btn-signin:hover {
+  background: #43a047;
+}
+
+.btn-create {
+  background: white;
+  color: #2e7d32;
+  border: 2px solid #2e7d32;
+}
+.btn-create:hover {
+  background: #c8e6c9;
+}
+
+/* RIGHT SIDE FORM */
+.form-container {
+  position: absolute;
+  right: 0;
+  width: 50%;
+  height: 100%;
+  background: #f6fff8;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 40px 50px;
+  transition: transform 0.6s ease-in-out;
+}
+
+h2 {
+  color: #2e7d32;
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.input-group {
+  margin-bottom: 15px;
+}
+
+.input-group input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #a5d6a7;
+  border-radius: 10px;
+  outline: none;
+  font-size: 1rem;
+  transition: 0.3s;
+}
+.input-group input:focus {
+  border-color: #388e3c;
+}
+
+.action-btn {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 25px;
+  background-color: #2e7d32;
+  color: white;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: 0.3s;
+  margin-top: 10px;
+}
+.action-btn:hover {
+  background-color: #43a047;
+}
+
+.extra {
+  text-align: center;
+  font-size: 0.9rem;
+  margin-top: 10px;
+}
+
+.extra a {
+  color: #2e7d32;
+  text-decoration: none;
+}
+
+.extra a:hover {
+  text-decoration: underline;
+}
+
+/* ============================
+   CORRECT SLIDE ANIMATION !!!
+============================ */
+
+/* FORM slides LEFT to reveal CREATE ACCOUNT */
+.container.active .form-container {
+  transform: translateX(-100%);
+}
+
+/* LEFT panel moves RIGHT into center */
+.container.active .left {
+  transform: translateX(100%);
+}
+.password-wrapper {
+  position: relative;
+}
+
+.toggle-password {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  font-size: 14px;
+  color: #2e7d32;
+  user-select: none;
+}
+
+</style>
+</head>
+<body>
+
+  <div class="container" id="container">
+
+    <!-- Left Side -->
+    <div class="left">
+      <div class="overlay"></div>
+      <div class="left-content">
+        <h1>GreenBin Connect</h1>
+        <p>Sell your scrap at your doorstep</p>
+        <button class="btn-signin" onclick="showLogin()">Sign In</button>
+        <button class="btn-create" onclick="showSignup()">Create Account</button>
+      </div>
+    </div>
+
+    <!-- Right Side Forms -->
+    <div class="form-container" id="formContainer">
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm">
+        <h2>Login to Your Account</h2>
+
+        <div class="input-group">
+          <input type="email" id="loginEmail" placeholder="Email Address" required />
+        </div>
+
+        <div class="input-group">
+          <input type="password" id="loginPassword" placeholder="Password" required />
+        </div>
+
+        <button type="submit" class="action-btn">Sign In</button>
+
+        <div class="extra">
+          <a href="#" onclick="showSignup()">Don't have an account? Create One</a>
+        </div>
+      </form>
+
+      <!-- SIGNUP FORM -->
+      <form id="signupForm" style="display:none;">
+        <h2>Create Your Account</h2>
+
+        <div class="input-group">
+          <input type="text" id="signupName" placeholder="Full Name" required />
+        </div>
+
+        <div class="input-group">
+          <input type="email" id="signupEmail" placeholder="Email Address" required />
+        </div>
+
+        <div class="input-group">
+          <input type="password" id="signupPassword" placeholder="Password" required />
+        </div>
+
+        <button type="submit" class="action-btn">Create Account</button>
+
+        <div class="extra">
+          <a href="#" onclick="showLogin()">Already have an account? Login</a>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+<script>
+/* ============================================================
+   ELEMENTS
+============================================================ */
+const container = document.getElementById("container");
+
+const loginForm = document.getElementById("loginForm");
+const signupForm = document.getElementById("signupForm");
+
+const loginEmail = document.getElementById("loginEmail");
+const loginPassword = document.getElementById("loginPassword");
+
+const signupName = document.getElementById("signupName");
+const signupEmail = document.getElementById("signupEmail");
+const signupPassword = document.getElementById("signupPassword");
+
+/* ============================================================
+   SWITCH UI BETWEEN LOGIN & SIGNUP
+============================================================ */
+function showSignup() {
+  container.classList.add("active");
+  signupForm.style.display = "block";
+  loginForm.style.display = "none";
+}
+
+function showLogin() {
+  container.classList.remove("active");
+  signupForm.style.display = "none";
+  loginForm.style.display = "block";
+}
+
+showLogin();
+
+/* ============================================================
+   SIGNUP HANDLER
+/* SIGNUP */
+signupForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const name = signupName.value.trim();
+  const email = signupEmail.value.trim();
+  const password = signupPassword.value.trim();
+
+  if (!name || !email || !password) return alert("All fields required!");
+
+  const res = await fetch("http://localhost:5000/api/auth/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, email, password })
+  });
+
+  const data = await res.json();
+  console.log(data);
+
+  if (!data.success) return alert(data.message);
+
+  alert("Account created!");
+  showLogin();
+});
+
+/* LOGIN */
+loginForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const email = loginEmail.value.trim();
+  const password = loginPassword.value.trim();
+
+  if (!email || !password) return alert("Enter email & password");
+
+  const res = await fetch("http://localhost:5000/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password })
+  });
+
+  const data = await res.json();
+  console.log("LOGIN:", data);
+
+  if (!data.success) return alert(data.message);
+
+  localStorage.setItem("user", JSON.stringify(data.user));
+  localStorage.setItem("token", data.token);
+
+  if (data.user.role === "admin") {
+    window.location.href = "admin-dashboard.html";
+  } else {
+    window.location.href = "user-dashboard.html";
+  }
+});
+
+
+</script>
+
+
+
+</body>
+</html>

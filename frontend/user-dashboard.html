@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>GreenBin Connect — User Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="user-dashboard.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+</head>
+
+<body>
+<div class="layout">
+
+  <!-- ========================= SIDEBAR ========================= -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">G</div>
+      <div>GreenBin <br><span class="brand-sub">Connect</span></div>
+    </div>
+
+    <ul class="nav-list">
+<li class="nav-item" id="goHomeBtn">
+  <span class="icon">🏠</span> Home
+</li>
+
+      <li class="nav-item active" data-page="home"><span class="icon">🏠</span> Dashboard</li>
+      <li class="nav-item" data-page="pickups"><span class="icon">🚚</span> Pickup Status</li>
+      <li class="nav-item" data-page="rewards"><span class="icon">🎁</span> Rewards</li>
+      <li class="nav-item" data-page="support"><span class="icon">💬</span> Support</li>
+      <li class="nav-item" data-page="account"><span class="icon">👤</span> Account</li>
+      <li class="nav-item" data-page="settings"><span class="icon">⚙️</span> Settings</li>
+
+  </aside>
+
+
+
+  <!-- ========================= MAIN ========================= -->
+  <main class="main">
+
+   <!-- ---------- HOME SECTION ---------- -->
+<section id="page-home" class="page-section active">
+
+  <!-- OUTER WRAPPER -->
+  <div class="dash-outer-bg">
+    <div class="dash-inner">
+
+      <!-- TITLE -->
+      <h1 class="dash-title">
+        WELCOME BACK, <span id="dashUserName">USER</span>!
+      </h1>
+
+      <!-- USER MINI CARD -->
+      <div class="dash-user-box">
+        <img class="dash-user-img" src="https://i.pravatar.cc/80" />
+        <div>
+          <h4 id="dashMiniName">John Doe</h4>
+          <p id="dashMiniEmail">email@example.com</p>
+        </div>
+      </div>
+
+      <!-- ---------- ROW 1 ---------- -->
+   <!-- ---------- ROW 1 (Earnings + Message Admin) ---------- -->
+<div class="dash-grid-row row-2cols">
+
+  <!-- Earnings Card -->
+  <div class="dash-card card-lg">
+    <h3>Current Earnings</h3>
+    <div class="earn-amt">₹0</div>
+    <p class="earn-sub">Available for Withdrawal</p>
+    <button id="historyBtn" class="btn-outline">View Full History</button>
+  </div>
+
+  <!-- Message Admin -->
+  <div class="dash-card message-card">
+    <h3>Message Admin</h3>
+    <p class="msg-sub">Chat with our support team</p>
+
+    <div id="userChatBox" class="chat-box"></div>
+
+    <div class="msg-input-row">
+      <input id="userMsgInput" class="msg-input" type="text" placeholder="Type a message...">
+      <button id="userSendBtn" class="btn-send">Send</button>
+    </div>
+  </div>
+
+</div>
+
+    <!-- ---------- ROW 2 ---------- -->
+<div class="dash-grid-row row-3cols">
+
+  <!-- UPCOMING PICKUPS -->
+  <div class="dash-card card-md">
+    <h3>Upcoming Pickups</h3>
+    <div class="pickup-line">📦 Tomorrow, 9 AM – Plastics, Paper</div>
+    <div class="pickup-line">📦 Friday, 11 AM – Glass, Metals</div>
+
+    <button class="btn-green blink"
+            onclick="window.location.href='pickup-request.html'">
+      Schedule New Pickup
+    </button>
+  </div>
+
+  <!-- PICKUP TRACKER -->
+  <div class="dash-card card-md pickup-tracker-card">
+    <h3>Pickup Tracker</h3>
+
+  <div class="tracker-steps">
+    <div class="step" id="step-requested"></div>
+    <div class="line"></div>
+
+    <div class="step" id="step-accepted"></div>
+    <div class="line"></div>
+
+    <div class="step" id="step-assigned"></div>
+    <div class="line"></div>
+
+    <div class="step" id="step-completed"></div>
+  </div>
+
+  <p id="trackerLabel" class="tracker-label">Loading pickup status...</p>
+</div>
+
+
+  <!-- RECYCLING TIPS -->
+  <div class="dash-card card-md tips-card">
+    <img class="tips-img"
+         src="https://cdn-icons-png.flaticon.com/512/3097/3097180.png">
+    <h3 class="center">Recycling Tips</h3>
+
+    <ul class="tip-list center">
+      <li>Rinse containers</li>
+      <li>Flatten cardboard</li>
+      <li>Check symbols</li>
+    </ul>
+  </div>
+
+</div>
+
+      <!-- ---------- ROW 3 ---------- -->
+      <div class="dash-card bottom-banner">
+        <div class="banner-left">
+          <img src="https://cdn-icons-png.flaticon.com/512/616/616408.png" class="leaf-icon" />
+          <h3>GreenBin Connect</h3>
+        </div>
+
+        <div class="banner-steps">
+          <span>1. Sort</span>
+          <span>➡</span>
+          <span>2. Schedule</span>
+          <span>➡</span>
+          <span>3. Earn</span>
+        </div>
+
+        <button id="learnMoreBanner" class="btn-green">Learn More</button>
+      </div>
+
+    </div>
+  </div>
+
+</section>
+
+
+<!-- ---------- POPUP: NO HISTORY ---------- -->
+<div id="historyPopup" class="popup hidden">
+  <div class="popup-content">
+    <h2>No Pickup History</h2>
+    <p>You haven't submitted any pickup yet.</p>
+    <button id="closeHistoryPopup" class="btn-green">Close</button>
+  </div>
+</div>
+
+<!-- ---------- POPUP: LEARN MORE ---------- -->
+<div id="learnMorePopup" class="popup hidden">
+  <div class="popup-content">
+    <h2>How It Works</h2>
+    <p>Sort your waste, schedule a pickup, and earn money instantly after completion.</p>
+    <button id="closeLearnPopup" class="btn-green">Got It</button>
+  </div>
+</div>
+
+
+
+    <!-- ---------- PICKUP STATUS ---------- -->
+<section id="page-pickups" class="page-section">
+  <div class="card pickup-card">
+
+    <h2 class="pickup-title">Pickup Status</h2>
+
+    <!-- Schedule Button -->
+    <button class="pickup-request-btn" id="schedulePickupBtn">
+      📅 Schedule a Pickup
+    </button>
+
+    <!-- NO REQUEST -->
+    <div id="noRequestBox" class="no-request-box">
+      <div class="no-req-icon">📦</div>
+      <h3>No Pickup Request Yet</h3>
+      <p>Schedule your first pickup to enable live tracking.</p>
+      <div class="pulse-circle"></div>
+    </div>
+
+    <!-- BLURRED TRACKER (when no pickup) -->
+<!-- BLURRED BACKGROUND TRACKER (Default When No Status) -->
+<div id="blurTracker" class="tracker-row tracker-blur">
+  
+  <div class="tracker-step">
+    <div class="circle-wrap"><div class="circle"></div></div>
+    <div class="step-label">Requested</div>
+  </div>
+  <div class="step-line"></div>
+
+  <div class="tracker-step">
+    <div class="circle-wrap"><div class="circle"></div></div>
+    <div class="step-label">Accepted</div>
+  </div>
+  <div class="step-line"></div>
+
+  <div class="tracker-step">
+    <div class="circle-wrap"><div class="circle"></div></div>
+    <div class="step-label">Assigned</div>
+  </div>
+  <div class="step-line"></div>
+
+  <div class="tracker-step">
+    <div class="circle-wrap"><div class="circle"></div></div>
+    <div class="step-label">Completed</div>
+  </div>
+
+</div>
+
+
+<!-- ACTIVE TRACKER -->
+<div id="pickupTracker" class="tracker-row">
+
+  <!-- Requested -->
+  <div class="tracker-step" id="step-request">
+    <div class="circle-wrap">
+      <div class="circle"><i class="fa-solid fa-file-lines"></i></div>
+    </div>
+    <div class="step-label">Requested</div>
+  </div>
+
+  <div class="step-line"><div class="active-line"></div></div>
+
+  <!-- Accepted -->
+  <div class="tracker-step" id="step-accepted">
+    <div class="circle-wrap">
+      <div class="circle"><i class="fa-solid fa-check-double"></i></div>
+    </div>
+    <div class="step-label">Accepted</div>
+  </div>
+
+  <div class="step-line"><div class="active-line"></div></div>
+
+  <!-- Assigned -->
+  <div class="tracker-step" id="step-assigned">
+    <div class="circle-wrap">
+      <div class="circle">
+        <i class="fa-solid fa-truck-fast"></i> <!-- TRUCK ICON -->
+      </div>
+    </div>
+    <div class="step-label">Assigned</div>
+  </div>
+
+  <div class="step-line"><div class="active-line"></div></div>
+
+  <!-- Completed -->
+  <div class="tracker-step" id="step-completed">
+    <div class="circle-wrap">
+      <div class="circle"><i class="fa-solid fa-circle-check"></i></div>
+    </div>
+    <div class="step-label">Completed</div>
+  </div>
+
+</div>
+
+
+<!-- Status Message Area -->
+<div id="pickupStatusMessage" class="status-box"></div>
+
+
+
+    <!-- STATUS MESSAGE -->
+    <p id="pickupNote" class="pickup-note"></p>
+
+    <!-- REJECTED BLOCK -->
+    <div id="rejectedBox"></div>
+
+  </div>
+</section>
+
+
+  <section id="page-rewards" class="page-section">
+
+  <!-- HEADER -->
+  <div class="reward-header">
+    <div class="reward-leaf">
+      <!-- small leaf svg -->
+      <svg viewBox="0 0 32 32">
+        <path d="M6 26C12 26 26 20 26 6C12 6 6 20 6 26Z" fill="#3cb371"/>
+        <path d="M10 22C13 21 17 17 18 12" stroke="#0f5132" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h2>EARN GREEN, GET REWARDED!</h2>
+  </div>
+
+  <!-- TOP CARDS -->
+  <div class="reward-card-grid">
+
+    <!-- REFER & EARN -->
+    <div class="reward-card">
+      <div class="reward-illustration">
+        <!-- phone + piggy svg -->
+        <svg viewBox="0 0 120 90">
+          <defs>
+            <linearGradient id="gradPhone" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#f0faf4"/>
+              <stop offset="1" stop-color="#d3f3df"/>
+            </linearGradient>
+          </defs>
+          <rect x="10" y="8" rx="12" ry="12" width="42" height="70" fill="url(#gradPhone)" stroke="#9fd8b8" stroke-width="2"/>
+          <circle cx="31" cy="17" r="3" fill="#9fd8b8"/>
+          <rect x="20" y="26" width="22" height="34" rx="6" fill="#ffffff" stroke="#b5e4c6" stroke-width="1.5"/>
+
+          <!-- piggy -->
+          <ellipse cx="78" cy="48" rx="20" ry="14" fill="#ffcf99" stroke="#f4b774" stroke-width="2"/>
+          <circle cx="69" cy="45" r="3" fill="#f59e0b"/>
+          <circle cx="85" cy="45" r="3" fill="#f59e0b"/>
+          <circle cx="72" cy="44" r="1.5" fill="#6b3f1a"/>
+          <circle cx="82" cy="44" r="1.5" fill="#6b3f1a"/>
+          <path d="M70 52q8 5 16 0" stroke="#d97706" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="88" cy="40" r="4" fill="#ffcf99" stroke="#f4b774" stroke-width="1.5"/>
+          <!-- coin -->
+          <circle cx="78" cy="30" r="7" fill="#fde68a" stroke="#fbbf24" stroke-width="2"/>
+          <text x="75" y="33" font-size="6" fill="#92400e">₹</text>
+        </svg>
+      </div>
+
+      <h3>Refer & Earn</h3>
+      <p>Invite friends to GreenBin Connect & earn <b>₹100</b> for each successful referral.</p>
+
+      <button class="reward-btn" id="shareCodeBtn">SHARE YOUR CODE</button>
+    </div>
+
+    <!-- BULK BONUS -->
+    <div class="reward-card">
+      <div class="reward-illustration">
+        <!-- scale + waste svg -->
+        <svg viewBox="0 0 120 90">
+          <defs>
+            <linearGradient id="gradScale" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#f0faf4"/>
+              <stop offset="1" stop-color="#d3f3df"/>
+            </linearGradient>
+          </defs>
+
+          <!-- platform -->
+          <rect x="18" y="56" width="84" height="14" rx="6" fill="#1f2933"/>
+          <rect x="30" y="50" width="60" height="8" rx="4" fill="#374151"/>
+
+          <!-- scale body -->
+          <rect x="38" y="22" width="44" height="26" rx="8" fill="url(#gradScale)" stroke="#9fd8b8" stroke-width="2"/>
+          <circle cx="60" cy="35" r="8" fill="#ffffff" stroke="#9fd8b8" stroke-width="1.8"/>
+          <path d="M60 28v7l5-3" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- waste box -->
+          <rect x="26" y="16" width="24" height="16" rx="4" fill="#a7f3d0"/>
+          <rect x="70" y="16" width="24" height="16" rx="4" fill="#6ee7b7"/>
+          <!-- coins -->
+          <circle cx="95" cy="52" r="7" fill="#fde68a" stroke="#facc15" stroke-width="2"/>
+          <circle cx="86" cy="56" r="7" fill="#fde68a" stroke="#facc15" stroke-width="2"/>
+        </svg>
+      </div>
+
+      <h3>Bulk Waste Bonus</h3>
+      <p>Sell <b>50kg of scrap</b> & get an extra <b>₹50 bonus</b> on every pickup.</p>
+
+      <button class="reward-btn" id="viewProgressBtn">VIEW PROGRESS</button>
+    </div>
+
+  </div>
+
+  <!-- IMPACT SECTION -->
+  <div class="impact-section">
+    <h3>Your Recycling Impact</h3>
+    <p class="impact-sub">See how much you recycle and what type of waste you send.</p>
+
+    <div class="impact-grid">
+      <div class="impact-card">
+        <h4>Monthly Waste Recycled (KG)</h4>
+<canvas id="dummyPieChart"></canvas>
+      </div>
+
+      <div class="impact-card donut-card">
+        <h4>Waste Type Split</h4>
+  <canvas id="dummyBarChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+
+</section>
+
+
+   <section id="page-support" class="page-section">
+
+  <div class="support-container">
+
+    <!-- HEADER -->
+    <div class="support-header">
+      <img src="https://cdn-icons-png.flaticon.com/512/684/684908.png" class="support-leaf" />
+      <h2>HOW CAN WE HELP YOU</h2>
+    </div>
+
+    <!-- SEARCH BAR -->
+    <div class="support-search">
+      <input type="text" placeholder="Search topics or keywords" />
+      <button><span>🔍</span></button>
+    </div>
+
+    <div class="support-grid">
+
+      <!-- POPULAR TOPICS -->
+     <!-- ================= TOPIC DETAILS & FAQ ================= -->
+<div class="support-details">
+
+  <!-- Topic Display Box -->
+  <div id="topicDetails" class="topic-details-box hidden">
+    <h3 id="topicTitle"></h3>
+    <p id="topicText"></p>
+  </div>
+
+  <!-- FAQ Section -->
+  <div class="faq-section">
+    <h3>FAQs</h3>
+
+    <div class="faq-item">
+      <button class="faq-question">How do I schedule a pickup?</button>
+      <div class="faq-answer">
+        You can schedule a pickup from the home dashboard by clicking “Schedule Pickup.”
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-question">When will I receive my rewards?</button>
+      <div class="faq-answer">
+        Rewards are credited instantly after your pickup is completed and approved.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-question">How do I track my pickup?</button>
+      <div class="faq-answer">
+        Your pickup tracking appears under “Pickup Status” in real-time.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-question">What items can I recycle?</button>
+      <div class="faq-answer">
+        We accept paper, plastic, metal, e-waste, appliances, and more. Check our “Price List” for full details.
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+      <!-- LIVE CHAT -->
+      <div class="support-card contact-card">
+        <h3>Get in Touch</h3>
+
+        <div class="contact-box">
+          <div class="contact-row">
+            <span class="contact-icon">💬</span>
+            <div>
+              <h4>Live Chat</h4>
+              <p>Connect instantly with an agent.</p>
+            </div>
+          </div>
+          <button class="chat-btn">Chat Now</button>
+        </div>
+
+        <div class="contact-box">
+          <div class="contact-row">
+            <span class="contact-icon">✉️</span>
+            <div>
+              <h4>Email Support</h4>
+              <p>Response within 24 hours. (Mon–Sat)</p>
+            </div>
+          </div>
+          <button class="email-btn">Send Email</button>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- FOOT NAV -->
+    <div class="support-footer-links">
+      <span>FAQs</span>
+      <span>Community Forum</span>
+      <span>Service Updates</span>
+    </div>
+
+  </div>
+
+</section>
+
+    <!-- ---------- ACCOUNT ---------- -->
+  <section id="page-account" class="page-section">
+
+  <div class="card account-card">
+
+    <h2 class="acc-title">Your Account</h2>
+
+    <div class="acc-top">
+      <img id="accProfileImg" 
+           src="https://cdn-icons-png.flaticon.com/512/149/149071.png" 
+           class="acc-avatar">
+
+      <div class="acc-name-email">
+        <h3 id="accUserName">User Name</h3>
+        <p id="accUserEmail">user@gmail.com</p>
+      </div>
+    </div>
+
+    <h3 class="acc-sub">Personal Information</h3>
+
+    <div class="acc-form">
+
+      <label>Name</label>
+      <input id="accNameInput" type="text">
+
+      <label>Email</label>
+      <input id="accEmailInput" type="email" disabled>
+
+      <label>Phone Number</label>
+      <input id="accPhoneInput" type="text">
+
+      <label>Address</label>
+      <textarea id="accAddressInput" rows="3"></textarea>
+
+  <div id="accMsgBox"></div>
+
+    <!-- Save Button -->
+    <button id="accSaveBtn" class="btn-primary">Save Changes</button>
+  </div>
+</section>
+
+    <!-- ---------- SETTINGS ---------- -->
+    <section id="page-settings" class="page-section">
+      <div class="card">
+        <h2>Settings</h2>
+        <p>Customize your experience.</p>
+      </div>
+    </section>
+
+
+
+    
+<!-- JS -->
+<script src="user-dashboard.js"></script>
+
+</body>
+</html>

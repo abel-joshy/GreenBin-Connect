@@ -1,0 +1,2009 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>GreenBin Admin — Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <link rel="stylesheet" href="admin.css"/>
+
+</head>
+
+<body>
+<div class="app">
+
+  <!-- ======================
+        SIDEBAR
+  ======================= -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="mark">GB</div>
+      <div>
+        <div style="font-weight:700">GreenBin Admin</div>
+        <div class="small">Control panel</div>
+      </div>
+    </div>
+
+    <div class="nav">
+      <button class="active" data-section="dashboard">Dashboard <span id="badgeDashboard"></span></button>
+      <button data-section="requests">Pickup Requests <span id="badgeRequests"></span></button>
+      <button data-section="prices">Price List</button>
+      <button data-section="messages">Messages <span id="badgeMessages"></span></button>
+<button data-section="contactmessages">Contact Messages</button>
+      <button data-section="users">Users</button>
+      <button data-section="agents">Agents </button>
+      <button data-section="promos">Promotions </button>
+      <button data-section="team">Team</button>
+      <button data-section="settings">Settings</button>
+    </div>
+  </aside>
+
+
+  <!-- ======================
+        MAIN
+  ======================= -->
+  <main class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="welcome card">
+        <div style="font-size:20px;">👋</div>
+        <div>
+          <b id="adminName">Welcome Admin</b>
+          <div class="small" id="adminEmail">—</div>
+        </div>
+      </div>
+
+      <div class="controls">
+<button id="refreshBtn">Refresh</button>
+        <button id="logoutBtn">Logout</button>
+      </div>
+    </div>
+
+
+<!-- ======================
+       DASHBOARD
+======================= -->
+<section id="dashboard" class="section active">
+
+  <div class="grid">
+
+    <!-- LEFT COLUMN -->
+    <div class="left-col">
+
+      <!-- SUMMARY -->
+      <div class="card">
+        <h3>Summary</h3>
+
+        <div style="height:260px; display:flex; justify-content:center; align-items:center;">
+          <canvas id="statusPieChart"></canvas>
+        </div>
+
+        <div style="display:flex;gap:12px;margin-top:10px;">
+          <div class="small">Total pickups: <b id="totalPickups">0</b></div>
+          <div class="small">Today: <b id="todayPickups">0</b></div>
+          <div class="small">Unread messages: <b id="unreadMessages">0</b></div>
+        </div>
+
+        <div id="chartDetailsBox" style="margin-top:12px;"></div>
+      </div>
+
+      <!-- RECENT REQUESTS -->
+    <div class="card">
+  <h3>Recent Requests</h3>
+  <div id="recentPickupList"></div>
+</div>
+</div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="right-col">
+
+      <!-- Live Tracker -->
+   <div class="card">
+  
+  <!-- Tracker Map -->
+  <div id="tracker" class="tracker-map">
+    <!-- Moving Markers (JS will animate these) -->
+    <div id="tracker" class="tracker-map">
+    <div id="moveMarker1" class="moving-dot agent1"></div>
+    <div id="moveMarker2" class="moving-dot agent2"></div>
+</div>
+
+  <!-- Tooltip -->
+  <div id="mapTooltip" class="map-tooltip"></div>
+
+  <h4 style="margin:0;margin-top:6px;">Live Tracker</h4>
+  <div class="small" style="margin-bottom:6px;">Dummy route (auto-motion)</div>
+</div>
+
+      
+
+      <!-- Quick Prices -->
+      <div class="card">
+        <h4>Quick Prices</h4>
+        <div id="quickPrices" style="margin-top:8px;"></div>
+        <button id="togglePricesBtn" class="btn" style="margin-top:8px;">Show more</button>
+      </div>
+
+    </div>
+  </div>
+
+</section>
+
+
+
+<!-- ======================
+       PICKUP REQUESTS
+======================== -->
+<section id="requests" class="section">
+  <div class="card">
+    <h3>Pickup Requests</h3>
+    <div id="requestsList" style="margin-top:8px;max-height:68vh;overflow:auto;"></div>
+  </div>
+</section>
+
+<!-- Assign Agent Popup -->
+<div id="assignOverlay" class="overlay">
+  <div class="popup">
+    <h2>Assign Agent</h2>
+
+    <label>Agent Name</label>
+    <input type="text" id="assignAgentName" placeholder="Enter agent name">
+
+    <label>Agent Phone</label>
+    <input type="text" id="assignAgentPhone" placeholder="Enter phone number">
+
+    <label>Agent Email</label>
+    <input type="email" id="assignAgentEmail" placeholder="Enter email">
+
+    <div class="popup-actions">
+      <button id="confirmAssignBtn" class="submit-btn">Assign</button>
+      <button class="close-btn" onclick="closeAssignPopup()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reject Popup -->
+<div id="rejectOverlay" class="overlay">
+  <div id="rejectPopup" class="popup">
+    <h2>Reject Pickup</h2>
+
+    <label>Reason</label>
+    <select id="rejectSelect">
+      <option value="">-- Choose a reason --</option>
+      <option>Uploaded image is not proper</option>
+      <option>Location is not clear</option>
+      <option>Contact information missing</option>
+      <option>Outside service area</option>
+      <option>Duplicate request</option>
+      <option>Incorrect details provided</option>
+      <option>Retry again after correcting errors</option>
+    </select>
+
+    <label>Additional Notes (Optional)</label>
+    <textarea id="rejectReason" placeholder="Enter extra notes"></textarea>
+
+    <div class="popup-actions">
+      <button class="submit-btn" onclick="rejectPickup()">Submit</button>
+      <button class="close-btn" onclick="closeRejectPopup()">Cancel</button>
+    </div>
+
+    <p style="text-align:center;margin-top:10px;color:#777;">GreenBin © 2025</p>
+  </div>
+</div>
+
+<!-- Track Popup -->
+<div id="trackOverlay" class="overlay">
+  <div class="popup" style="width:380px;">
+    <h2>Tracking</h2>
+    <p>Your agent is on the way 🚛</p>
+    <button class="close-btn" onclick="closeTrackPopup()">Close</button>
+  </div>
+</div>
+
+
+
+<!-- ======================
+       PRICE LIST
+======================== -->
+<!-- ======================
+       PRICE LIST SECTION
+======================== -->
+<section id="prices" class="section">
+  <div class="card">
+    <h3>Price List</h3>
+
+    <!-- ======================
+         ADD NEW PRICE (INLINE)
+    ====================== -->
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+
+      <input id="addPriceCategory" class="input-inline" placeholder="Category" />
+      <input id="addPriceName" class="input-inline" placeholder="Name" />
+      <input id="addPriceValue" class="input-inline" placeholder="Price (₹)" />
+
+      <input id="addPriceIcon" type="file" accept="image/*">
+      <img id="addPreview"
+           style="display:none;width:60px;height:60px;object-fit:contain;border-radius:6px;border:1px solid var(--border);" />
+
+<button class="btn accept" onclick="addNewPrice()">Add</button>
+    </div>
+
+    <!-- ======================
+         PRICE TABLE
+    ====================== -->
+    <div class="table-container" style="margin-top:16px;overflow-x:auto;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Icon</th>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody id="adminPriceTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+
+
+
+<!-- =====================================================
+       PRICE EDIT / ADD MODAL
+===================================================== -->
+<div id="priceModal" class="modal">
+  <div class="modal-content">
+    <h3 id="modalTitle">Add / Edit Price</h3>
+
+    <label>Category</label>
+    <input id="modalCategory" type="text" />
+
+    <label>Name</label>
+    <input id="modalName" type="text" />
+
+    <label>Price (₹)</label>
+    <input id="modalValue" type="text" />
+
+    <label>Icon</label>
+    <input id="modalIcon" type="file" accept="image/*" />
+
+    <img id="currentIconPreview" class="previewIcon" src="placeholder.png" />
+
+    <div class="modal-actions">
+      <button onclick="closePriceModal()" class="btn reject">Cancel</button>
+      <button onclick="savePrice()" class="btn accept">Save</button>
+    </div>
+  </div>
+</div>
+
+
+
+
+<!-- ======================
+       GLOBAL CHAT MESSAGES
+======================== -->
+<section id="messages" class="section">
+  <div class="msg-container">
+
+    <!-- LEFT USER LIST -->
+    <div class="conversations">
+      <div class="search-box">
+        <input type="text" placeholder="Search user...">
+      </div>
+      <div id="msgUserList"></div>
+    </div>
+
+    <!-- RIGHT CHAT WINDOW -->
+    <div class="chat-window">
+      <h3 class="chat-title">Chat Window</h3>
+
+      <div class="chat-box" id="chatBox"></div>
+
+      <div class="send-box">
+        <input type="text" id="replyInput" placeholder="Type your message...">
+        <button class="send-btn" id="sendReplyBtn">➤</button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+
+
+<!-- ======================
+       CONTACT MESSAGES
+======================== -->
+
+<section id="contactmessages" class="section">
+  <div class="card" id="contact-messages-card">
+
+    <h2>Contact Us — Messages</h2>
+
+    <div class="contact-table-wrapper">
+      <table class="contact-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Message</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody id="contactMsgTableBody"></tbody>
+      </table>
+    </div>
+
+  </div>
+</section>
+
+
+
+
+<!-- ======================
+       USERS
+======================= -->
+<section id="users" class="section">
+  <div class="card" style="max-width:1100px;margin:auto;">
+    <h3>Users</h3>
+
+    <table class="contact-table" style="margin-top:10px;">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Joined</th>
+        </tr>
+      </thead>
+      <tbody id="usersTableBody"></tbody>
+    </table>
+  </div>
+</section>
+
+
+
+<!-- ======================
+       AGENTS
+======================== -->
+<section id="agents" class="section">
+  <div class="card" style="max-width:1100px;margin:auto;">
+    
+    <h3>Add Agent</h3>
+
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;">
+      <input id="agentName" class="input-inline" placeholder="Full Name">
+      <input id="agentPhone" class="input-inline" placeholder="Phone">
+      <input id="agentEmail" class="input-inline" placeholder="Email">
+      <input id="agentAddress" class="input-inline" placeholder="Address">
+
+      <select id="agentVehicle" class="input-inline">
+        <option value="">Select Vehicle</option>
+        <option value="Auto">Auto</option>
+        <option value="EV Bike">EV Bike</option>
+        <option value="Bike">Bike</option>
+        <option value="Truck">Truck</option>
+        <option value="Pickup Van">Pickup Van</option>
+      </select>
+
+      <input type="file" id="agentImg" accept="image/*">
+
+      <img id="agentImgPreview" 
+      style="width:70px;height:70px;border-radius:8px;display:none;object-fit:cover;border:1px solid #ddd;">
+
+      <button class="btn accept" id="addAgentBtn">Add Agent</button>
+    </div>
+
+    <h3 style="margin-top:25px;">Agents List</h3>
+
+    <!-- ======================
+         DUMMY AGENTS HERE
+    ======================= -->
+    <div id="agentsList">
+
+      <!-- Dummy Agent 1 -->
+      <div class="agent-card">
+        <img src="src/saho.png" class="agent-photo">
+
+        <div class="agent-info">
+          <b>Sahadh sby</b>
+          <p>📞 9876543210</p>
+          <p>✉️ saho@gmail.com</p>
+          <p>📍 Bohara layout Gottigere, Bengaluru</p>
+          <p>🚚 Auto</p>
+        </div>
+
+        <div class="agent-actions">
+          <button class="view-btn" onclick="viewAgentHTML(this)">View</button>
+          <button class="edit-btn" onclick="editAgentHTML(this)">Edit</button>
+          <button class="delete-btn" onclick="deleteAgentHTML(this)">Delete</button>
+        </div>
+      </div>
+
+      <!-- Dummy Agent 2 -->
+      <div class="agent-card">
+        <img src="\src\krish.jpg" class="agent-photo">
+
+        <div class="agent-info">
+          <b>Krishnaja</b>
+          <p>📞 9067891234</p>
+          <p>✉️ krishnaja@gmail.com</p>
+          <p>📍 Electronics City Phase 1, Bengaluru</p>
+          <p>🚚 Pickup</p>
+        </div>
+
+        <div class="agent-actions">
+          <button class="view-btn" onclick="viewAgentHTML(this)">View</button>
+          <button class="edit-btn" onclick="editAgentHTML(this)">Edit</button>
+          <button class="delete-btn" onclick="deleteAgentHTML(this)">Delete</button>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+
+
+<!-- ======================
+    VIEW AGENT MODAL
+======================== -->
+<div id="viewAgentModal" class="modal-backdrop">
+  <div class="modal">
+    <h3 id="viewName"></h3>
+
+    <img id="viewImg" 
+      style="width:120px;height:120px;border-radius:10px;margin-top:10px;object-fit:cover;">
+
+    <p><b>Phone:</b> <span id="viewPhone"></span></p>
+    <p><b>Email:</b> <span id="viewEmail"></span></p>
+    <p><b>Address:</b> <span id="viewAddress"></span></p>
+    <p><b>Vehicle:</b> <span id="viewVehicle"></span></p>
+
+    <button class="close-btn" onclick="closeView()">Close</button>
+  </div>
+</div>
+
+
+
+<!-- ======================
+    EDIT AGENT MODAL
+======================== -->
+<div id="editAgentModal" class="modal-backdrop">
+  <div class="modal">
+    <h3>Edit Agent</h3>
+
+    <input id="editName" class="input-inline" placeholder="Full Name">
+    <input id="editPhone" class="input-inline" placeholder="Phone">
+    <input id="editEmail" class="input-inline" placeholder="Email">
+    <input id="editAddress" class="input-inline" placeholder="Address">
+
+    <select id="editVehicle" class="input-inline">
+      <option value="Auto">Auto</option>
+      <option value="EV Bike">EV Bike</option>
+      <option value="Bike">Bike</option>
+      <option value="Truck">Truck</option>
+      <option value="Pickup Van">Pickup Van</option>
+    </select>
+
+    <input type="file" id="editImg" accept="image/*">
+
+    <img id="editImgPreview"
+      style="width:70px;height:70px;border-radius:8px;margin-top:10px;object-fit:cover;border:1px solid #ddd;">
+
+    <button class="submit-btn" id="saveEditBtn">Save</button>
+    <button class="close-btn" onclick="closeEdit()">Cancel</button>
+  </div>
+</div>
+
+
+<!-- ======================
+       PROMOTIONS (LOCAL)
+======================== -->
+<section id="promotions-local" class="section">
+  <div class="card" style="max-width:1100px;margin:auto;">
+    
+    <h3>Add Promotion</h3>
+
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;">
+
+      <input id="promoTitle" class="input-inline" placeholder="Promotion Title">
+
+      <input type="file" id="promoImg" accept="image/*">
+
+      <img id="promoImgPreview"
+        style="width:120px;height:80px;border-radius:8px;display:none;object-fit:cover;border:1px solid #ddd;">
+
+      <button class="btn accept" id="addPromoBtn">Add Promotion</button>
+    </div>
+
+    <h3 style="margin-top:25px;">Promotions</h3>
+
+    <div id="promoList"></div>
+
+  </div>
+</section>
+
+
+
+<!-- ======================
+        SETTINGS
+======================== -->
+<section id="settings" class="section">
+  <div class="card" style="max-width:600px;margin:auto;">
+    
+    <h3>Admin Profile Settings</h3>
+
+    <!-- Profile Image -->
+<div class="profile-pic-wrapper">
+  <img id="adminProfilePic" class="profile-pic" src="/assets/images/default-profile.png" />
+</div>
+
+<input type="file" id="profilePicInput" accept="image/*" />
+
+
+    <!-- Inputs -->
+    <div style="display:flex;flex-direction:column;gap:12px;">
+
+      <input id="adminFullName" class="input-inline" placeholder="Full Name">
+
+      <input id="adminEmail" class="input-inline" placeholder="Email">
+
+      <input id="adminPhone" class="input-inline" placeholder="Phone">
+
+      <input id="adminNewPassword" type="password" class="input-inline" placeholder="New Password (optional)">
+
+      <input id="adminConfirmPassword" type="password" class="input-inline" placeholder="Confirm Password">
+
+      <button class="btn accept" id="saveAdminSettingsBtn">Save Changes</button>
+
+    </div>
+
+  </div>
+</section>
+
+<!-- ======================
+       TEAM SECTION
+======================== -->
+<section id="team" class="section">
+  <div class="card" style="max-width:1100px;margin:auto;">
+
+    <h3>Our Team</h3>
+
+    <div id="teamList" class="team-grid">
+
+      <!-- ABEL -->
+      <div class="team-card">
+        <img src="\src\abel.jpg.jpg" class="team-photo">
+
+        <div class="team-info">
+          <b>Abel</b>
+          <p>Founder & CEO</p>
+        </div>
+
+        <!-- Hover Popup -->
+        <div class="team-popup">
+          <img src="\src\abel.jpg.jpg" class="popup-photo">
+          <h4>Abel</h4>
+          <p>Founder & CEO</p>
+          <p>📞 +91 98765 43210</p>
+        </div>
+      </div>
+
+      <!-- GODWIN -->
+      <div class="team-card">
+        <img src="\src\godwin.jpg.jpg" class="team-photo">
+
+        <div class="team-info">
+          <b>Godwin</b>
+          <p>co-Founder & CEO</p>
+        </div>
+
+        <div class="team-popup">
+          <img src="\src\godwin.jpg.jpg" class="popup-photo">
+          <h4>Godwin</h4>
+          <p>co-Founder & CEO</p>
+          <p>📞 +91 90876 54321</p>
+        </div>
+      </div>
+
+      <!-- KIRAN -->
+      <div class="team-card">
+        <img src="\src\kiran.jpg.jpg" class="team-photo">
+
+        <div class="team-info">
+          <b>Kiran</b>
+          <p>co-Founder & CEO</p>
+        </div>
+
+        <div class="team-popup">
+          <img src="\src\kiran.jpg.jpg" class="popup-photo">
+          <h4>Kiran</h4>
+          <p>co-Founder & CEO</p>
+          <p>📞 +91 91234 56780</p>
+        </div>
+      </div>
+
+      <!-- ANKITHA -->
+      <div class="team-card">
+        <img src="\src\ankitha.jpg.jpg" class="team-photo">
+
+        <div class="team-info">
+          <b>Ankitha</b>
+          <p>Marketing Manager</p>
+        </div>
+
+        <div class="team-popup">
+          <img src="\src\ankitha.jpg.jpg" class="popup-photo">
+          <h4>Ankitha</h4>
+          <p>Marketing Manager</p>
+          <p>📞 +91 99887 66554</p>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ======================
+        SETTINGS
+======================== -->
+<!-- ======================
+        SETTINGS
+======================== -->
+<section id="settings" class="section">
+  <div class="card settings-card">
+
+    <h2>Admin Profile Settings</h2>
+
+    <!-- Profile Image -->
+<div class="settings-img-box">
+  <img id="adminProfilePreview" src="/src/GROUP.png" class="settings-photo">
+  <input type="file" id="adminProfilePic" accept="image/*">
+</div>
+
+    <!-- Inputs -->
+    <div class="settings-form">
+
+      <div class="input-group">
+        <label>Full Name</label>
+        <input id="adminFullName" class="input-inline" placeholder="Full Name">
+      </div>
+
+      <div class="input-group">
+        <label>Email</label>
+        <input id="adminEmail" class="input-inline" placeholder="Email">
+      </div>
+
+      <div class="input-group">
+        <label>Phone</label>
+        <input id="adminPhone" class="input-inline" placeholder="Phone">
+      </div>
+
+      <div class="input-group">
+        <label>New Password</label>
+        <input id="adminNewPassword" type="password" class="input-inline" placeholder="New Password (optional)">
+      </div>
+
+      <div class="input-group">
+        <label>Confirm Password</label>
+        <input id="adminConfirmPassword" type="password" class="input-inline" placeholder="Confirm Password">
+      </div>
+
+      <button class="btn accept" id="saveAdminSettingsBtn">Save Changes</button>
+    </div>
+  </div>
+</section>
+
+
+<!-- FOOTER -->
+<div class="footer">GreenBin © 2025</div>
+
+<!-- ======================
+     PICKUP DETAILS MODAL
+======================= -->
+<div id="assignOverlay" class="modal-backdrop" style="display:none;">
+  <div class="modal">
+
+    <div class="modal-header">
+      <h3>Assign Pickup Agent</h3>
+    </div>
+
+    <div class="modal-body">
+
+      <label>Agent Name</label>
+      <input id="agentName" class="modal-input" type="text" placeholder="Enter agent name">
+
+      <label>Agent Phone</label>
+      <input id="agentPhone" class="modal-input" type="text" placeholder="Enter agent phone">
+
+      <label>Agent Email</label>
+      <input id="agentEmail" class="modal-input" type="email" placeholder="Enter agent email">
+
+    </div>
+
+    <div class="modal-footer">
+      <button id="confirmAssignBtn" class="btn accept-btn">Assign Agent</button>
+      <button id="cancelAssignBtn" class="btn cancel-btn">Cancel</button>
+    </div>
+<div id="trackOverlay" class="track-overlay">
+  <div class="track-popup">
+    <h3>Pickup Tracking</h3>
+    <p>Your agent is on the way! 🚛</p>
+
+    <button class="track-close" onclick="closeTrackPopup()">Close</button>
+  </div>
+</div>
+
+  </div>
+</div>
+
+
+<!-- ======================
+     PRICE EDIT MODAL
+======================= -->
+<section id="prices" class="section">
+  <div class="card">
+    <h3>Price List</h3>
+
+    <button class="btn accept" onclick="openPriceModal()">Add New Price</button>
+
+    <div class="table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Icon</th>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody id="adminPriceTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<div id="priceModal" class="modal">
+  <div class="modal-content">
+
+    <h3>Add / Edit Price</h3>
+
+    <label>Category</label>
+    <input type="text" id="priceCategory">
+
+    <label>Name</label>
+    <input type="text" id="priceName">
+
+    <label>Price (₹)</label>
+    <input type="number" id="priceValue">
+
+    <label>Icon</label>
+    <input type="file" id="priceIcon" accept="image/*">
+
+    <img id="currentIconPreview" src="placeholder.png"
+         style="width:100px;height:100px;margin-top:10px;border-radius:8px;">
+
+    <div class="modal-actions">
+      <button class="btn cancel" onclick="closePriceModal()">Cancel</button>
+      <button class="btn save" onclick="savePrice()">Save</button>
+    </div>
+
+  </div>
+</div>
+
+
+
+<!-- Toast -->
+<div id="toastWrap" class="toast-wrap"></div>
+
+<!-- Audio -->
+<audio id="dingAudio">
+  <source src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=" type="audio/wav">
+</audio>
+
+
+<script src="admin.js"></script>
+<style>
+  :root {
+  --bg:#ffffff;
+  --panel:#f6f7f9;
+  --card:#ffffff;
+  --text:#1a1f24;
+  --muted:#6b7280;
+  --accent:#12a150;
+  --danger:#e53935;
+  --border:#e5e7eb;
+  --shadow:0 6px 18px rgba(0,0,0,0.06);
+}
+
+* {
+  box-sizing:border-box;
+  font-family:Inter, sans-serif;
+}
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-size:14px;
+}
+
+/* ================
+   LAYOUT
+================ */
+
+.app {
+  display:flex;
+  gap:20px;
+  padding:18px;
+  min-height:100vh;
+  align-items:flex-start;
+}
+
+.sidebar {
+  width:260px;
+  background:var(--panel);
+  padding:18px;
+  border-radius:12px;
+  height:calc(100vh - 36px);
+  box-shadow:var(--shadow);
+  overflow:auto;
+}
+
+.logo {
+  display:flex;
+  gap:12px;
+  align-items:center;
+  margin-bottom:18px;
+}
+
+.logo .mark {
+  background:var(--accent);
+  width:44px;
+  height:44px;
+  border-radius:8px;
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:700;
+}
+
+/* NAV BUTTONS */
+/* SIDEBAR BUTTONS (GLOBAL STYLE) */
+.nav button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 11px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  margin-bottom: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--text);
+  transition: 0.2s;
+}
+
+/* Hover */
+.nav button:hover {
+  background: #eef5f0;
+}
+
+/* Active Section Button */
+.nav button.active {
+  background: #e7f7ee;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Optional icon spacing */
+.nav button i {
+  margin-right: 8px;
+  font-size: 16px;
+}
+
+.nav button {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  width:100%;
+  padding:11px;
+  border-radius:8px;
+  border:none;
+  background:transparent;
+  text-align:left;
+  margin-bottom:8px;
+  cursor:pointer;
+  font-size:14px;
+}
+
+.nav button.active {
+  background:#e7f7ee;
+  color:var(--accent);
+  font-weight:600;
+}
+
+.nav .badge {
+  background:var(--danger);
+  color:white;
+  padding:2px 8px;
+  border-radius:999px;
+  font-size:12px;
+  margin-left:8px;
+}
+
+.small {
+  font-size:13px;
+  color:var(--muted);
+}
+
+/* MAIN LAYOUT */
+.main {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+}
+
+.topbar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.welcome {
+  padding:12px;
+  background:white;
+  border-radius:10px;
+  box-shadow:var(--shadow);
+  display:flex;
+  gap:12px;
+  align-items:center;
+}
+
+.controls button {
+  padding:8px 12px;
+  border-radius:8px;
+  border:1px solid var(--border);
+  background:white;
+  cursor:pointer;
+  margin-left:6px;
+}
+
+/* SECTIONS */
+.section {
+  display:none;
+}
+.section.active {
+  display:block;
+}
+
+/* CARDS */
+.card {
+  background:white;
+  border-radius:12px;
+  padding:14px;
+  box-shadow:var(--shadow);
+}
+
+/* GRID */
+.grid {
+  display:grid;
+  grid-template-columns:1fr 340px;
+  gap:20px;
+  align-items:start;
+}
+
+.right-col {
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+}
+
+/* REQUEST STYLE */
+.request {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:var(--panel);
+  padding:10px;
+  border-radius:10px;
+  border:1px solid var(--border);
+  margin-bottom:10px;
+}
+
+.avatar {
+  width:44px;
+  height:44px;
+  border-radius:50%;
+  background:var(--accent);
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:700;
+}
+
+.recent-pickup-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.recent-pickup-img {
+  width: 45px;
+  height: 45px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid #ddd;
+}
+
+/* ============================================
+   PICKUP REQUESTS — BEAUTIFUL CARD STYLE
+============================================ */
+
+/* ==========================
+   PICKUP CARD
+========================== */
+.pickup-card {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+  border: 1px solid #e5e7eb;
+  transition: 0.2s;
+}
+
+.pickup-card:hover {
+  box-shadow: 0 6px 18px rgba(0,0,0,0.07);
+  transform: translateY(-2px);
+}
+
+.pickup-card h3 {
+  margin: 0 0 8px;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.pickup-card p {
+  margin: 4px 0;
+  font-size: 14px;
+  color: #444;
+}
+
+.pickup-card b {
+  color: #111;
+}
+
+.small-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #555;
+  margin-top: 4px;
+}
+
+.pickup-photo {
+  width: 100%;
+  max-width: 280px;
+  border-radius: 10px;
+  margin-top: 10px;
+  object-fit: cover;
+  border: 1px solid #ddd;
+}
+
+/* ==========================
+   STATUS BADGES
+========================== */
+.status {
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.status.pending {
+  background: #fff5cc;
+  color: #b58900;
+}
+
+.status.accepted {
+  background: #e3ffe6;
+  color: #1a8f3c;
+}
+
+.status.rejected {
+  background: #ffe3e3;
+  color: #c62828;
+}
+
+.status.completed {
+  background: #d7f5ff;
+  color: #0973b3;
+}
+
+/* ==========================
+   BUTTONS
+========================== */
+.actions {
+  margin-top: 16px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.accept-btn,
+.reject-btn,
+.complete-btn {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.accept-btn { background: #12a150; color: white; }
+.reject-btn { background: #e53935; color: white; }
+.complete-btn { background: #0973b3; color: white; }
+
+.accept-btn:hover,
+.reject-btn:hover,
+.complete-btn:hover {
+  opacity: 0.9;
+}
+.assign-btn {
+  background: #45aaf2;
+  color: white;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+.assign-btn:hover {
+  background: #2d98da;
+  opacity: 0.95;
+}
+
+
+/* Small generic button */
+.btn {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+
+/* ==========================
+   GLOBAL OVERLAY
+========================== */
+.overlay,
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.55);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+}
+
+.overlay.show,
+.modal-backdrop.show {
+  display: flex;
+}
+
+/* ==========================
+   POPUP (ASSIGN / REJECT)
+========================== */
+.popup,
+.modal {
+  background: #fff;
+  padding: 25px;
+  border-radius: 12px;
+  width: 350px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+  animation: popupShow .25s ease-in-out;
+}
+
+@keyframes popupShow {
+  from { transform: translateY(-15px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.popup label,
+.modal label {
+  display: block;
+  margin-top: 12px;
+  font-weight: 600;
+}
+
+.popup input,
+.modal input {
+  width: 100%;
+  padding: 10px;
+  margin-top: 5px;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+}
+
+/* ==========================
+   POPUP FOOTER BUTTONS
+========================== */
+.popup-actions,
+.modal-footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 18px;
+}
+
+.submit-btn {
+  background: #20bf6b;
+  color: white;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.close-btn {
+  background: #eb3b5a;
+  color: white;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+
+/* ==========================
+   ASSIGN POPUP OPEN ANIMATION
+========================== */
+.assign-modal {
+  opacity: 0;
+  transform: translateY(-20px);
+  animation: assignPopupAnim 0.35s forwards ease-out;
+}
+
+@keyframes assignPopupAnim {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* PRICE LIST */
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.modal.open {
+  display: flex;
+}
+
+.modal-content {
+  width: 350px;
+  background: #fff;
+  padding: 20px;
+  border-radius: 10px;
+}
+
+/* Force price list table icons to stay small */
+.admin-price-icon {
+  width: 55px !important;
+  height: 55px !important;
+  object-fit: contain;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #f8f8f8;
+  display: block;
+  margin: auto;
+}
+
+
+/* Background overlay */
+.modal {
+  display: none;                 
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.4);  
+  backdrop-filter: blur(2px);
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+/* When opened */
+.modal.open {
+  display: flex;
+}
+
+/* Modal box */
+.modal-content {
+  width: 380px;
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* Preview image */
+.previewIcon {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+  margin-top: 10px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+
+/* TRACKER */
+.tracker-map {
+  width: 100%;
+  height: 220px;
+  background: #e9ecef; /* soft grey */
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+
+.tracker-map {
+  width: 100%;
+  height: 240px;
+  position: relative;
+  border-radius: 12px;
+  background: #eef3f7;
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+/* ================================
+   MESSAGES SECTION LAYOUT
+================================ */
+/* ROOT FIX */
+#messages {
+    width: 100%;
+    padding: 20px 0;
+}
+
+/* MAIN WRAPPER */
+.msg-container {
+    display: flex;
+    gap: 25px;
+    width: 100%;
+    height: 78vh;
+}
+
+/* ================================
+   LEFT USER LIST PANEL
+================================ */
+.conversations {
+    width: 30%;
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+}
+
+.search-box input {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid #dcdcdc;
+    outline: none;
+    margin-bottom: 20px;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.search-box input:focus {
+    border-color: #0b8a56;
+}
+
+/* USER LIST — must match JS (.msg-user) */
+.msg-user {
+    padding: 12px;
+    border-radius: 10px;
+    background: #fafafa;
+    border: 1px solid #eaeaea;
+    cursor: pointer;
+    margin-bottom: 10px;
+    transition: 0.2s;
+}
+
+.msg-user:hover {
+    background: #e9f8ef;
+}
+
+.msg-user-head strong {
+    font-size: 15px;
+    color: #1a1a1a;
+}
+
+.last-msg {
+    font-size: 13px;
+    color: #555;
+}
+
+.time {
+    font-size: 12px;
+    color: #888;
+    display: block;
+    margin-top: 4px;
+}
+
+/* ================================
+   RIGHT CHAT WINDOW
+================================ */
+.chat-window {
+    width: 70%;
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+}
+
+.chat-title {
+    font-weight: 600;
+    font-size: 17px;
+    padding-bottom: 10px;
+}
+
+.chat-box {
+    flex: 1;
+    overflow-y: auto;
+    border: 1px solid #eaeaea;
+    background: #f7f7f7;
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+/* CHAT BUBBLES — must match JS (msg-item, user-msg, admin-msg) */
+.msg-item {
+    max-width: 70%;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.4;
+    width: max-content;
+}
+
+.user-msg {
+    background: #e8e8e8;
+    color: #333;
+    border-bottom-left-radius: 2px;
+}
+
+.admin-msg {
+    background: #0b8a56;
+    color: white;
+    margin-left: auto;
+    border-bottom-right-radius: 2px;
+}
+
+.msg-item small {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    color: #666;
+}
+
+/* ================================
+   SEND MESSAGE BOX
+================================ */
+.send-box {
+    display: flex;
+    gap: 10px;
+    padding-top: 10px;
+}
+
+.send-box input {
+    flex: 1;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid #dcdcdc;
+    outline: none;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.send-box input:focus {
+    border-color: #0b8a56;
+}
+
+.send-btn {
+    width: 55px;
+    background: #0b8a56;
+    border: none;
+    color: white;
+    font-size: 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.send-btn:hover {
+    background: #097646;
+}
+
+/* ==========================================
+   CONTACT MESSAGES SECTION
+========================================== */
+
+#contactmessages.section {
+    padding: 25px 30px;
+    width: 100%;
+    justify-content: center;
+}
+
+.contact-msg-wrapper {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+#contact-messages-card {
+    background: #ffffff;
+    padding: 25px 35px;
+    border-radius: 18px;
+    width: 100%;
+    max-width: 1000px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+}
+
+.contact-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.contact-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.contact-table th,
+.contact-table td {
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+}
+
+.contact-table tr:hover {
+    background: #f9fdfb;
+}
+
+.contact-table a {
+    color: #0b8a56;
+    font-weight: 500;
+}
+.agent-card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  background: var(--panel);
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  margin-bottom: 10px;
+}
+
+.agent-photo {
+  width: 70px;
+  height: 70px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid #ddd;
+}
+
+.agent-info {
+  flex: 1;
+}
+
+.agent-info b {
+  font-size: 15px;
+}
+
+.agent-actions button {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: none;
+  color: white;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.view-btn { background: #0a84ff; }
+.edit-btn { background: #f5a623; }
+.delete-btn { background: #e53935; }
+
+/* ================================
+   ADMIN SETTINGS — PROFILE PHOTO
+================================ */
+.profile-pic-wrapper {
+  width: 140px;
+  height: 140px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 4px solid #eaeaea;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.profile-pic {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* File Input */
+#adminProfilePic {
+  padding: 6px 0;
+  display: block;
+  margin: 10px auto;
+  text-align: center;
+}
+
+/* Settings input fields */
+#settings input {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  font-size: 14px;
+  background: white;
+  transition: 0.2s;
+}
+
+#settings input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(18, 161, 80, 0.1);
+  outline: none;
+}
+
+/* Save Button (matches your dashboard) */
+#saveAdminSettingsBtn {
+  padding: 12px;
+  font-size: 15px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  cursor: pointer;
+  margin-top: 10px;
+  transition: 0.2s;
+}
+
+#saveAdminSettingsBtn:hover {
+  opacity: 0.9;
+}
+
+#saveAdminSettingsBtn:active {
+  transform: scale(0.97);
+}
+
+/* Section card adjustments */
+#settings .card {
+  padding: 25px;
+  border-radius: 16px;
+}
+
+/* Section title spacing */
+#settings h3 {
+  margin-bottom: 18px;
+  font-size: 18px;
+}
+
+/* Grid layout */
+/* Grid layout */
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+  margin-top: 18px;
+}
+
+/* Card Style */
+.team-card {
+  background: white;
+  padding: 14px;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  position: relative; /* important */
+  transition: 0.2s ease;
+}
+
+.team-card:hover {
+  transform: translateY(-4px);
+}
+
+/* Small profile image */
+.team-photo {
+  width: 65px;
+  height: 65px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+}
+
+/* Info */
+.team-info b {
+  font-size: 16px;
+}
+.team-info p {
+  margin: 4px 0;
+  font-size: 14px;
+  color: #444;
+}
+
+/* HOVER POPUP */
+.team-popup {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  width: 230px;
+  background: white;
+  padding: 15px;
+  border-radius: 12px;
+  box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.25s ease;
+  text-align: center;
+  border: 1px solid var(--border);
+}
+
+/* Show popup on hover */
+.team-card:hover .team-popup {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Popup photo */
+.popup-photo {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 10px;
+}
+
+/* ==============================
+   RECENT PICKUPS SECTION
+============================== */
+#recentPickupList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.recent-pickup-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  background: #ffffff;
+  border: 1px solid #e0e0e0;
+  padding: 12px 16px;
+  border-radius: 10px;
+
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+
+  transition: 0.2s ease;
+}
+
+.recent-pickup-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
+.recent-pickup-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.recent-pickup-info b {
+  font-size: 15px;
+  color: #222;
+}
+
+.recent-pickup-info small {
+  font-size: 13px;
+  color: #555;
+}
+
+
+/* ==============================
+    STATUS BADGES
+============================== */
+.recent-pickup-status {
+  padding: 5px 12px;
+  border-radius: 40px;
+  font-size: 12px;
+  text-transform: capitalize;
+  font-weight: 600;
+}
+
+.recent-pickup-status.pending {
+  background: #fff3cd;
+  color: #b58900;
+  border: 1px solid #ffe08a;
+}
+
+.recent-pickup-status.accepted {
+  background: #d4edda;
+  color: #2d7a36;
+  border: 1px solid #9ae6b4;
+}
+
+.recent-pickup-status.rejected {
+  background: #f8d7da;
+  color: #97252b;
+  border: 1px solid #f5b5b8;
+}
+
+/* Bangalore Dummy Map (roads) */
+/* ===============================
+   TRACKER MAP BACKGROUND (SVG)
+================================*/
+.tracker-map {
+  width: 100%;
+  height: 260px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  position: relative;
+  background: #eef3f7;
+  overflow: hidden;
+}
+
+.tracker-map::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url('data:image/svg+xml;utf8,\
+  <svg xmlns="http://www.w3.org/2000/svg" width="400" height="300">\
+    <rect width="400" height="300" fill="%23eef3f7"/>\
+    <path d="M20 40 L380 40" stroke="%23c3ccd5" stroke-width="4"/>\
+    <path d="M40 80 L360 80" stroke="%23d1d8de" stroke-width="3"/>\
+    <path d="M60 120 L340 120" stroke="%23c3ccd5" stroke-width="4"/>\
+    <path d="M100 20 L100 260" stroke="%23c3ccd5" stroke-width="4"/>\
+    <path d="M200 20 L200 260" stroke="%23d1d8de" stroke-width="3"/>\
+    <path d="M300 20 L300 260" stroke="%23c3ccd5" stroke-width="4"/>\
+    <circle cx="150" cy="80" r="5" fill="%23ff6f00"/>\
+    <text x="160" y="82" font-size="12" fill="%23666">Koramangala</text>\
+    <circle cx="280" cy="120" r="5" fill="%2300aaff"/>\
+    <text x="290" y="122" font-size="12" fill="%23666">Indiranagar</text>\
+    <circle cx="100" cy="200" r="5" fill="%239ccc00"/>\
+    <text x="110" y="202" font-size="12" fill="%23666">MG Road</text>\
+    <circle cx="300" cy="200" r="5" fill="%23c2185b"/>\
+    <text x="310" y="202" font-size="12" fill="%23666">Whitefield</text>\
+  </svg>') center/cover;
+  opacity: 0.9;
+  z-index: 1;
+}
+
+/* ===============================
+      TRACKER MARKERS
+================================*/
+.moving-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 5 !important;
+}
+
+.agent1 { background: #ff6f00; }
+.agent2 { background: #0077ff; }
+
+
+/* ===============================
+      TRACK POPUP
+================================*/
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+}
+
+.overlay.show {
+  display: flex;
+}
+
+.popup {
+  background: #fff;
+  padding: 25px;
+  border-radius: 12px;
+  width: 380px;
+  text-align: center;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+  animation: popupIn .3s ease;
+}
+
+@keyframes popupIn {
+  from { transform: scale(0.9); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+
+/* Hover tooltip (optional) */
+.map-tooltip {
+  position: absolute;
+  background: #1a1f24;
+  color: white;
+  padding: 6px 10px;
+  font-size: 12px;
+  border-radius: 6px;
+  pointer-events: none;
+  display: none;
+  z-index: 50;
+}
+
+</style>
+</body>
+</html>               

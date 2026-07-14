@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GreenBin Connect – Scrap Prices</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+/* ----------------------------- BASE ----------------------------- */
+body {
+  font-family: 'Roboto', sans-serif;
+  background: #f5f5f5;
+  margin: 0;
+  padding: 0;
+}
+
+.header {
+  background: #ffffff;
+  padding: 15px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+}
+
+.logo {
+  font-size: 22px;
+  font-weight: 700;
+  color: #0c7e2b;
+}
+
+.schedule-btn {
+  background: #0c7e2b;
+  padding: 10px 18px;
+  color: #fff;
+  text-decoration: none;
+  border-radius: 20px;
+  font-weight: 600;
+}
+
+.container {
+  width: 92%;
+  margin: auto;
+}
+
+/* ----------------------------- NOTES ----------------------------- */
+.notes {
+  background: #e6f4ff;
+  padding: 15px;
+  margin-top: 20px;
+  border-left: 5px solid #1e90ff;
+  border-radius: 6px;
+}
+
+/* ----------------------------- CATEGORY TABS ----------------------------- */
+.category-tabs {
+  margin-top: 25px;
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+}
+
+.category-tab {
+  padding: 8px 16px;
+  background: #bee7c4;
+  border-radius: 20px;
+  text-decoration: none;
+  color: #111;
+  font-weight: 500;
+}
+
+.category-tab.active {
+  background: #0c7e2b;
+  color: white;
+}
+
+/* ----------------------------- CATEGORY HEADER ----------------------------- */
+.category-title {
+  margin-top: 35px;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 700;
+  color: #333;
+}
+
+/* ----------------------------- GRID ----------------------------- */
+.grid {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 20px;
+}
+
+.card {
+  background: white;
+  padding: 15px;
+  border-radius: 14px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  text-align: center;
+}
+
+.card img {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+  background: #f0f0f0;
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+
+.card .name {
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.card .price {
+  font-size: 18px;
+  font-weight: 700;
+  color: #0c7e2b;
+}
+
+/* spacing between sections */
+section {
+  margin-bottom: 50px;
+}
+</style>
+
+</head>
+
+<body>
+
+<header class="header">
+  <div class="logo">GreenBin Connect</div>
+  <a class="schedule-btn" href="pickup-request.html">📅 Schedule Pickup</a>
+</header>
+
+<div class="container">
+
+  <div class="notes">
+    <b>Notes</b>
+    <ul>
+      <li>Prices may vary with market conditions.</li>
+      <li>Bulk pickup prices differ. Call <a href="tel:+919074487323">+91-9074487323</a></li>
+    </ul>
+  </div>
+
+  <div id="tabs" class="category-tabs"></div>
+  <div id="content"></div>
+
+</div>
+<script>
+/* ============================================================
+    CATEGORY TITLES (Front-end Labels)
+============================================================ */
+const CATEGORY_TITLES = {
+  "normal recyclables": "Normal Recyclables",
+  "large appliances": "Large Appliances",
+  "small appliances": "Small Appliances",
+  "mobiles & computers": "Mobiles & Computers",
+  "others": "Others"
+};
+
+/* ============================================================
+    FIX IMAGE PATH FROM BACKEND
+============================================================ */
+function resolveImagePath(icon) {
+  if (!icon) return "fallback.png";
+
+  if (icon.startsWith("/uploads/"))
+    return `http://localhost:5000${icon}`;
+
+  if (icon.startsWith("uploads/"))
+    return `http://localhost:5000/${icon}`;
+
+  if (!icon.includes("/") && !icon.includes("http"))
+    return `http://localhost:5000/uploads/${icon}`;
+
+  return icon;
+}
+
+/* ============================================================
+    LOAD PRICES FROM BACKEND  (GET /api/prices)
+============================================================ */
+async function loadPrices() {
+  try {
+    const res = await fetch("http://localhost:5000/api/prices");
+    const items = await res.json();
+
+    // Normalize categories
+    items.forEach(i => {
+      i.category = (i.category || "others").trim().toLowerCase();
+    });
+
+    // Prepare grouped structure
+    const grouped = {};
+    Object.keys(CATEGORY_TITLES).forEach(key => grouped[key] = []);
+
+    // Group items by category
+    items.forEach(item => {
+      const cat = item.category.toLowerCase();
+      if (grouped[cat]) grouped[cat].push(item);
+      else grouped["others"].push(item);
+    });
+
+    renderTabs(grouped);
+    renderSections(grouped);
+
+  } catch (err) {
+    console.error("Price load error:", err);
+    document.getElementById("content").innerHTML =
+      "<p class='error'>Failed to load price list</p>";
+  }
+}
+
+/* ============================================================
+    RENDER CATEGORY TABS
+============================================================ */
+function renderTabs(grouped) {
+  let html = "";
+  let isFirst = true;
+
+  for (let key in grouped) {
+    html += `
+      <a class="category-tab ${isFirst ? "active" : ""}" href="#${key}">
+        ${CATEGORY_TITLES[key]}
+      </a>
+    `;
+    isFirst = false;
+  }
+
+  document.getElementById("tabs").innerHTML = html;
+}
+
+/* ============================================================
+    RENDER CATEGORY SECTIONS (ITEM CARDS)
+============================================================ */
+function renderSections(grouped) {
+  let html = "";
+
+  for (let key in grouped) {
+    const items = grouped[key];
+
+    html += `
+      <section id="${key}">
+        <div class="category-title">${CATEGORY_TITLES[key]}</div>
+        <div class="grid">
+    `;
+
+    if (items.length === 0) {
+      html += `<p class="no-items">No items available</p>`;
+    } else {
+      items.forEach(item => {
+        html += `
+          <div class="card">
+            <img src="${resolveImagePath(item.icon)}"
+                 class="price-thumb"
+                 onerror="this.src='fallback.png'">
+
+            <div class="name">${item.name}</div>
+
+            <!-- PRICE DISPLAY (ALWAYS VALID STRING) -->
+            <div class="price">${item.price || "N/A"}</div>
+          </div>
+        `;
+      });
+    }
+
+    html += `
+        </div>
+      </section>
+    `;
+  }
+
+  document.getElementById("content").innerHTML = html;
+}
+
+
+/* ============================================================
+    INIT
+============================================================ */
+document.addEventListener("DOMContentLoaded", loadPrices);
+
+
+</script>
+
+
+</body>
+</html>

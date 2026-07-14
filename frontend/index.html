@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GreenBin Connect</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- small helper styles for login UI (optional; can be moved into style.css) -->
+  <style>
+    .hidden { display: none !important; }
+    .account-icon {
+      font-size: 28px;
+      color: #2e7d32;
+      cursor: pointer;
+      display: none;
+      margin-left: 12px;
+      align-items: center;
+      justify-content: center;
+    }
+    .account-icon.show { display:flex !important; }
+  </style>
+  
+</head>
+<body>
+  
+
+ <!-- Navbar -->
+<header class="navbar">
+  <div class="left-nav">
+    <div class="logo">
+      <span>GreenBin Connect</span>
+    </div>
+
+    <!-- Hamburger -->
+    <div class="hamburger" id="menuBtn">
+      <i class="fa-solid fa-bars"></i>
+    </div>
+  </div>
+
+  <!-- Navigation Links -->
+  <nav class="nav-links" id="navLinks">
+    <a href="#" data-scroll="top">Home</a>
+    <a href="price-list.html">Price List</a>
+    <a href="#" data-scroll="contact">Contact Us</a>
+  </nav>
+
+  <!-- Right-side Buttons -->
+  <div class="nav-actions" id="navActions">
+
+    <!-- Notifications -->
+    <div class="notification" id="notifBtn">
+      <i class="fa-solid fa-bell"></i>
+      <span class="notif-badge">3</span>
+      <div class="notif-dropdown" id="notifDropdown">
+        <p><b>Messages</b></p><hr>
+        <p>♻️ New recycling tips available.</p>
+        <p>🚚 Your pickup was successful!</p>
+        <p>💬 Chatbot update added!</p>
+      </div>
+    </div>
+
+    <!-- Pickup -->
+    <a href="pickup-request.html" class="btn pickup-request-btn">Pickup Request</a>
+
+    <!-- SIGN IN BUTTON (before login) -->
+  <!-- SIGN IN BUTTON (before login) -->
+<!-- SIGN IN BUTTON (before login) -->
+<a href="signin.html" class="signin" id="signInBtn">Sign In</a>
+
+<!-- ACCOUNT ICON (after login) -->
+<div id="accountIcon" class="account-icon" style="display:none;">
+  <i class="fa-solid fa-circle-user"></i>
+</div>
+
+</div> <!-- nav-actions end -->
+</header> <!-- navbar end -->
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+
+  <!-- Sidebar Header -->
+  <div class="sidebar-header">
+    <img 
+      src="https://cdn-icons-png.flaticon.com/512/847/847969.png"
+      alt="Profile"
+      class="profile-pic"
+      id="profilePic"
+    >
+    
+    <!-- USERNAME WILL UPDATE -->
+    <h3 id="sidebarUsername">Guest</h3>
+
+    <!-- USERNAME UNDER HAMBURGER ALSO -->
+    <p id="hamburgerUsername" style="margin-top:-6px; font-size:14px; color:#2e7d32;">
+      Guest
+    </p>
+  </div>
+
+  <!-- Sidebar Navigation -->
+  <nav class="sidebar-links" id="sidebarLinks">
+    <a id="sidebarProfileBtn" class="sidebar-profile-btn">My Profile</a>
+
+    <a href="#" data-scroll="hero">🏠 Home</a>
+    <a href="#" data-scroll="why-us">ℹ️ About Us</a>
+    <a href="#" data-scroll="services">💼 Our Services</a>
+    <a href="#" data-scroll="contact">📞 Contact Us</a>
+  </nav>
+
+  <!-- Logout Button (hidden until login) -->
+  <button id="logoutBtn" class="logout-btn" style="display:none;">
+    Logout
+  </button>
+
+</div> <!-- sidebar end -->
+
+
+
+<div class="overlay" id="overlay"></div>
+
+  <!-- Hero Section -->
+<section class="hero fade-in">
+  <div class="hero-text fade-left">
+    <h1>Effortless <span>Recycling</span><br>Starts Here</h1>
+    <p>Your path to a cleaner planet begins a tap.</p>
+    <a href="pickup-request.html" class="btn pickup-request-btn">Book a Request</a>
+  </div>
+
+  <div class="hero-image fade-right">
+    
+  </div>
+  <div class="image-container">
+    <div class="design-frame">
+        <img src="\src\header.png" alt="Waste collection workers with truck and bin">
+    </div>
+    <div class="circle top-right"></div>
+    <div class="circle top-center"></div>
+    <div class="circle middle-left"></div>
+    <div class="circle bottom-right"></div>
+</div>
+</section>
+
+  <!-- Chatbot -->
+   
+<!-- CHATBOT -->
+<div class="chatbot">
+  <!-- Floating Button -->
+  <div class="chat-btn" id="chatToggle">
+    <i class="fa-solid fa-comment-dots"></i>
+  </div>
+
+  <!-- Chat Window -->
+  <div class="chat-window" id="chatWindow">
+    <div class="chat-header">
+      <i class="fa-solid fa-robot"></i> GreenBin Assistant
+    </div>
+
+    <div class="chat-body" id="chatBody">
+      <div class="message bot"><strong>Bot:</strong> Hi there 👋 How can I help you today?</div>
+    </div>
+
+    <!-- Suggestions -->
+    <div id="chatSuggestions" class="chat-suggestions">
+      <button>What is GreenBin Connect?</button>
+      <button>How to book a pickup?</button>
+      <button>What items do you collect?</button>
+      <button>Hello</button>
+    </div>
+
+    <!-- Input -->
+    <div class="chat-input">
+      <input type="text" id="userInput" placeholder="Type a message..." />
+      <button id="sendBtn">Send</button>
+    </div>
+  </div>
+</div>
+
+  <!-- OUR SERVICES SECTION -->
+<section id="services">
+  <h2 class="section-title" data-animate="fade-in">Our Services</h2>
+  <div class="services-container">
+    <div class="service-card" data-animate="fade-up" style="--delay:0s">
+      <img src="\src\e-waste.png" alt="E-Waste">
+      <h3>E-Waste Management</h3>
+      <p>Responsible collection and recycling of electronic waste to protect the environment.</p>
+    </div>
+ <div class="service-card" data-animate="slide-left" style="--delay:0.2s">
+      <img src="\src\household waste.png" alt="Construction Scrap">
+      <h3>Household Scrap Collection</h3>
+      <p>Door-to-door scrap pickup for metal, paper, plastics, etc.</p>
+    </div>
+    <div class="service-card" data-animate="slide-left" style="--delay:0.2s">
+      <img src="\src\construction.png" alt="Construction Scrap">
+      <h3>Construction Scrap</h3>
+      <p>We handle all types of construction and demolition waste safely and efficiently.</p>
+    </div>
+
+    <div class="service-card" data-animate="slide-right" style="--delay:0.4s">
+      <img src="\src\office demo.png" alt="Office Dismantling">
+      <h3>Office Dismantied Scrap</h3>
+      <p>Eco-friendly dismantling and removal of old office materials and furniture.</p>
+    </div>
+
+    <div class="service-card" data-animate="zoom-in" style="--delay:0.6s">
+      <img src="\src\cable.png" alt="Cable Wire Recycling">
+      <h3>Cable & Wire </h3>
+      <p>Efficient recycling of cables and wires to recover valuable metals and reduce waste.</p>
+    </div>
+    <div class="service-card" data-animate="zoom-in" style="--delay:0.6s">
+      <img src="\src\old mech.png" alt="Cable Wire Recycling">
+      <h3>Old Machinery Scrap</h3>
+      <p>Dispose of your obsolete or damaged industrial machinery safely through our recycling services.</p>
+    </div>
+    <div class="service-card" data-animate="slide-right" style="--delay:0.4s">
+      <img src="\src\building.png" alt="Office Dismantling">
+      <h3>Building Demolition Scrap</h3>
+      <p>Eco-friendly dismantling and removal of old office materials and furniture.</p>
+    </div>
+        <div class="service-card" data-animate="zoom-in" style="--delay:0.6s">
+      <img src="\src\industry.png" alt="Cable Wire Recycling">
+      <h3>Bulk Waste Pickup (Apartments / Commercial) </h3>
+      <p>Scheduled waste collection for housing complexes or offices.</p>
+    </div>
+  </div>
+  
+</section>
+<!-- Enquire Now Section -->
+<div class="enquire-box" data-animate="fade-up">
+  <h3>Have a question or need a custom solution?</h3>
+  <p>Our team is here to help you with your recycling and waste management needs.</p>
+<a href="#contact" class="enquire-btn">Enquire Now</a>
+</div>
+<section id="how-it-works">
+  <h2 class="section-title">How It Works</h2>
+
+  <div class="works-container">
+    <div class="work-card" data-animate="fade-up">
+      <div class="icon-circle">
+        <img src="\src\schedule-pickup.png" alt="Schedule Pickup">
+      </div>
+      <h3>Schedule Pickup</h3>
+      <p>Choose your preferred date and time for pickup through our website.</p>
+    </div>
+
+    <div class="work-card" data-animate="fade-up" style="--delay:0.2s;">
+      <div class="icon-circle">
+        <img src="\src\pickup at your address.png.png" alt="Pickup at Address">
+      </div>
+      <h3>Pickup at Address</h3>
+      <p>Our team collects recyclables safely and efficiently at your location.</p>
+    </div>
+
+    <div class="work-card" data-animate="fade-up" style="--delay:0.4s;">
+      <div class="icon-circle">
+        <img src="src/payment.png" alt="Receive Payment">
+      </div>
+      <h3>Receive Payment</h3>
+      <p>Instant payment is processed once your scrap is verified.</p>
+    </div>
+  </div>
+</section>
+
+<section id="why-us">
+  <h2 class="section-title" data-animate>Why GreenBin Connect?</h2>
+
+  <div class="why-us-content">
+    <p data-animate>
+      At <strong>GreenBin Connect</strong>, we’re redefining how waste management works — 
+      making it <span class="highlight">simple, transparent, and eco-friendly.</span> 
+      Whether you’re a household, office, or business, our streamlined platform 
+      ensures that recycling is no longer a hassle.
+    </p>
+
+    <ul class="why-us-list">
+      <li data-animate style="--delay:0.05s">Quick and easy scrap pickup scheduling</li>
+      <li data-animate style="--delay:0.10s">Eco-conscious recycling methods</li>
+      <li data-animate style="--delay:0.15s">Transparent and fair pricing</li>
+      <li data-animate style="--delay:0.20s">Trusted by households and businesses</li>
+      <li data-animate style="--delay:0.25s">Contributing to a cleaner, greener environment</li>
+    </ul>
+
+    <p class="closing-line" data-animate style="--delay:0.3s">
+      Choose <strong>GreenBin Connect</strong> — every small step toward recycling makes a big difference.
+    </p>
+  </div>
+</section>
+<section id="contact">
+  <h2 class="section-title">Contact GreenBin Connect</h2>
+
+  <div class="contact-container">
+    <!-- LEFT SIDE INFO -->
+    <div class="contact-info" data-animate="fade-up">
+      <h3>Get in Touch</h3>
+      <p>
+        We’d love to hear from you! Whether you have a question about pickups,
+        pricing, or partnerships — our team is here to help.
+      </p>
+
+      <ul class="contact-details">
+        <li><i class="fas fa-map-marker-alt"></i> GreenBin Connect HQ, Bangalore, India</li>
+        <li><i class="fas fa-envelope"></i> 
+          <a href="mailto:support@greenbinconnect.com">support@greenbinconnect.com</a>
+        </li>
+        <li><i class="fas fa-phone"></i> 
+          <a href="tel:+919074487323">+91 9074487323</a>
+        </li>
+        <li><i class="fab fa-whatsapp"></i> 
+          <a href="https://wa.me/919074487323" target="_blank">Chat on WhatsApp</a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- RIGHT SIDE FORM -->
+    <div class="contact-form" data-animate="fade-up" style="--delay: 0.2s;">
+      <h3>Send us a Message</h3>
+      <form id="contactForm">
+        <input type="text" id="name" placeholder="Your Name" required />
+        <input type="email" id="email" placeholder="Your Email" required />
+        <textarea id="message" rows="4" placeholder="Your Message" required></textarea>
+        <button type="submit" class="contact-btn">Send Message</button>
+      </form>
+      <p id="responseMsg" style="margin-top:10px; color:green; font-weight:500;"></p>
+    </div>
+  </div>
+</section>
+   
+
+
+  <!-- Footer -->
+  <footer>
+  <div class="footer-left">
+    <h3>GreenBin Connect</h3>
+    <p>Let’s make the planet greener together 🌍</p>
+
+    <h4>Contact Us</h4>
+    <p>@gmail | @greenbinconnect</p>
+    <p>📞 +91 9074487323</p>
+
+    <h4>Follow Us</h4>
+    <div class="social-icons">
+      <i class="fa-brands fa-instagram"></i>
+      <i class="fa-brands fa-linkedin"></i>
+      <i class="fa-brands fa-facebook"></i>
+      <i class="fa-brands fa-twitter"></i>
+      <i class="fa-brands fa-youtube"></i>
+    </div>
+  </div>
+
+  <div class="footer-right">
+    <h4>Quick Links</h4>
+    <ul>
+      <li><a href="#">Privacy Policy</a></li>
+      <li><a href="#">Terms & Conditions</a></li>
+      <li><a href="#">FAQ</a></li>
+      <li><a href="#">Support</a></li>
+    </ul>
+  </div>
+</footer>
+
+  <!-- JS -->
+  <script src="script.js"></script>
+</body>
+</html>
