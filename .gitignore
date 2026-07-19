@@ -1,18 +1,25 @@
-# Dependencies
+# Node Modules
 node_modules/
 
-# Environment variables
+# Environment Variables
 .env
-backend/.env
-frontend/.env
+.env.*
 
-# Build folders
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Build
 dist/
 build/
 
-# Logs
-*.log
-
-# OS files
+# OS Files
 .DS_Store
 Thumbs.db
+
+# VS Code
+.vscode/
+
+# Coverage
+coverage/
